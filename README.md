@@ -275,8 +275,8 @@ Next steps include per-image comparisons, aligned image crops, visualization of 
 See the following summary files:
 
 ```text
-results/LOL_A_to_E_summary.csv
-results/LOL_A_to_E_summary_verified.csv
+LOL_A_to_E_summary.csv
+LOL_A_to_E_summary_verified.csv
 PSNR_SSIM.xlsx
 ```
 
