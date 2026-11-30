@@ -1,0 +1,299 @@
+26-11-28 22:24:28.896 - INFO:   name: LOLv2_real_E_ft
+  use_tb_logger: False
+  model: video_base4_m
+  distortion: sr
+  scale: 1
+  gpu_ids: [0]
+  datasets:[
+    train:[
+      name: LOLv2_real_train_full
+      mode: video_samesize_lol2
+      interval_list: [1]
+      random_reverse: False
+      border_mode: False
+      dataroot_GT: datasets/LOL-v2/Real_captured/Train/Normal
+      dataroot_LQ: datasets/LOL-v2/Real_captured/Train/Low
+      train_size: [600, 400]
+      cache_keys: None
+      cache_data: True
+      padding: new_info
+      N_frames: 5
+      use_shuffle: True
+      n_workers: 0
+      batch_size: 2
+      GT_size: 128
+      LQ_size: 128
+      use_flip: True
+      use_rot: True
+      color: RGB
+      phase: train
+      scale: 1
+      data_type: img
+    ]
+  ]
+  network_G:[
+    which_model_G: low_light_transformer
+    nf: 64
+    nframes: 5
+    groups: 8
+    front_RBs: 1
+    back_RBs: 1
+    predeblur: True
+    HR_in: True
+    w_TSA: True
+    fusion_mode: edge_learnable
+    alpha_init: 0.1
+    scale: 1
+  ]
+  path:[
+    root: ./
+    pretrain_model_G: checkpoints/LOLv2_real.pth
+    strict_load: False
+    resume_state: None
+    experiments_root: ./experiments\LOLv2_real_E_ft
+    models: ./experiments\LOLv2_real_E_ft\models
+    training_state: ./experiments\LOLv2_real_E_ft\training_state
+    log: ./experiments\LOLv2_real_E_ft
+    val_images: ./experiments\LOLv2_real_E_ft\val_images
+  ]
+  train:[
+    lr_G: 0.001
+    lr_scheme: MultiStepLR
+    beta1: 0.9
+    beta2: 0.99
+    weight_decay_G: 0
+    niter: 500
+    ft_tsa_only: 0
+    warmup_iter: -1
+    lr_steps: []
+    lr_gamma: 0.5
+    eta_min: 1e-07
+    pixel_criterion: cb
+    pixel_weight: 1.0
+    manual_seed: 42
+    alpha_only: True
+    vgg_weight: 0.1
+  ]
+  logger:[
+    print_freq: 50
+    save_checkpoint_freq: 100
+  ]
+  is_train: True
+  dist: False
+
+26-11-28 22:24:28.896 - INFO: Random seed: 42
+26-11-28 22:24:28.909 - INFO: Dataset [VideoSameSizeDataset - LOLv2_real_train_full] is created.
+26-11-28 22:24:28.909 - INFO: Number of train images: 689, iters: 345
+26-11-28 22:24:28.909 - INFO: Total epochs needed: 2 for iters 500
+26-11-28 22:24:29.417 - INFO: Network G structure: DataParallel - low_light_transformer, with parameters: 39,124,100
+26-11-28 22:24:29.417 - INFO: low_light_transformer(
+  (conv_first_1): Conv2d(3, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (conv_first_2): Conv2d(64, 64, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))
+  (conv_first_3): Conv2d(64, 64, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))
+  (feature_extraction): Sequential(
+    (0): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (recon_trunk): Sequential(
+    (0): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (upconv1): Conv2d(128, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (upconv2): Conv2d(128, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (pixel_shuffle): PixelShuffle(upscale_factor=2)
+  (HRconv): Conv2d(128, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (conv_last): Conv2d(64, 3, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (lrelu): LeakyReLU(negative_slope=0.1, inplace=True)
+  (transformer): Encoder_patch66(
+    (dropout): Dropout(p=0.0, inplace=False)
+    (layer_stack): ModuleList(
+      (0-5): 6 x EncoderLayer3(
+        (slf_attn): MultiHeadAttention4(
+          (w_qs): Linear(in_features=1024, out_features=512, bias=False)
+          (w_ks): Linear(in_features=1024, out_features=512, bias=False)
+          (w_vs): Linear(in_features=1024, out_features=512, bias=False)
+          (fc): Linear(in_features=512, out_features=1024, bias=False)
+          (attention): ScaledDotProductAttention(
+            (dropout): Dropout(p=0.0, inplace=False)
+          )
+          (dropout): Dropout(p=0.0, inplace=False)
+          (layer_norm): LayerNorm((1024,), eps=1e-06, elementwise_affine=True)
+        )
+        (pos_ffn): PositionwiseFeedForward4(
+          (w_1): Linear(in_features=1024, out_features=2048, bias=True)
+          (w_2): Linear(in_features=2048, out_features=1024, bias=True)
+          (layer_norm): LayerNorm((1024,), eps=1e-06, elementwise_affine=True)
+          (dropout): Dropout(p=0.0, inplace=False)
+        )
+      )
+    )
+  )
+  (recon_trunk_light): Sequential(
+    (0): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (1): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (2): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (3): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (4): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (5): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+)
+26-11-28 22:24:29.418 - INFO: Loading model for G [checkpoints/LOLv2_real.pth] ...
+26-11-28 22:24:30.909 - WARNING: Params [module.conv_first_1.weight] will not optimize.
+26-11-28 22:24:30.909 - WARNING: Params [module.conv_first_1.bias] will not optimize.
+26-11-28 22:24:30.909 - WARNING: Params [module.conv_first_2.weight] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.conv_first_2.bias] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.conv_first_3.weight] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.conv_first_3.bias] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.feature_extraction.0.conv1.weight] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.feature_extraction.0.conv1.bias] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.feature_extraction.0.conv2.weight] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.feature_extraction.0.conv2.bias] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.recon_trunk.0.conv1.weight] will not optimize.
+26-11-28 22:24:30.910 - WARNING: Params [module.recon_trunk.0.conv1.bias] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.recon_trunk.0.conv2.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.recon_trunk.0.conv2.bias] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.upconv1.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.upconv1.bias] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.upconv2.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.upconv2.bias] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.HRconv.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.HRconv.bias] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.conv_last.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.conv_last.bias] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.transformer.layer_stack.0.slf_attn.w_qs.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.transformer.layer_stack.0.slf_attn.w_ks.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.transformer.layer_stack.0.slf_attn.w_vs.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.transformer.layer_stack.0.slf_attn.fc.weight] will not optimize.
+26-11-28 22:24:30.911 - WARNING: Params [module.transformer.layer_stack.0.slf_attn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.0.slf_attn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.0.pos_ffn.w_1.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.0.pos_ffn.w_1.bias] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.0.pos_ffn.w_2.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.0.pos_ffn.w_2.bias] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.0.pos_ffn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.0.pos_ffn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.slf_attn.w_qs.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.slf_attn.w_ks.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.slf_attn.w_vs.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.slf_attn.fc.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.slf_attn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.slf_attn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.pos_ffn.w_1.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.pos_ffn.w_1.bias] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.pos_ffn.w_2.weight] will not optimize.
+26-11-28 22:24:30.912 - WARNING: Params [module.transformer.layer_stack.1.pos_ffn.w_2.bias] will not optimize.
+26-11-28 22:24:30.914 - WARNING: Params [module.transformer.layer_stack.1.pos_ffn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.914 - WARNING: Params [module.transformer.layer_stack.1.pos_ffn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.914 - WARNING: Params [module.transformer.layer_stack.2.slf_attn.w_qs.weight] will not optimize.
+26-11-28 22:24:30.914 - WARNING: Params [module.transformer.layer_stack.2.slf_attn.w_ks.weight] will not optimize.
+26-11-28 22:24:30.914 - WARNING: Params [module.transformer.layer_stack.2.slf_attn.w_vs.weight] will not optimize.
+26-11-28 22:24:30.914 - WARNING: Params [module.transformer.layer_stack.2.slf_attn.fc.weight] will not optimize.
+26-11-28 22:24:30.914 - WARNING: Params [module.transformer.layer_stack.2.slf_attn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.915 - WARNING: Params [module.transformer.layer_stack.2.slf_attn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.915 - WARNING: Params [module.transformer.layer_stack.2.pos_ffn.w_1.weight] will not optimize.
+26-11-28 22:24:30.915 - WARNING: Params [module.transformer.layer_stack.2.pos_ffn.w_1.bias] will not optimize.
+26-11-28 22:24:30.915 - WARNING: Params [module.transformer.layer_stack.2.pos_ffn.w_2.weight] will not optimize.
+26-11-28 22:24:30.915 - WARNING: Params [module.transformer.layer_stack.2.pos_ffn.w_2.bias] will not optimize.
+26-11-28 22:24:30.915 - WARNING: Params [module.transformer.layer_stack.2.pos_ffn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.915 - WARNING: Params [module.transformer.layer_stack.2.pos_ffn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.916 - WARNING: Params [module.transformer.layer_stack.3.slf_attn.w_qs.weight] will not optimize.
+26-11-28 22:24:30.916 - WARNING: Params [module.transformer.layer_stack.3.slf_attn.w_ks.weight] will not optimize.
+26-11-28 22:24:30.916 - WARNING: Params [module.transformer.layer_stack.3.slf_attn.w_vs.weight] will not optimize.
+26-11-28 22:24:30.916 - WARNING: Params [module.transformer.layer_stack.3.slf_attn.fc.weight] will not optimize.
+26-11-28 22:24:30.916 - WARNING: Params [module.transformer.layer_stack.3.slf_attn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.916 - WARNING: Params [module.transformer.layer_stack.3.slf_attn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.3.pos_ffn.w_1.weight] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.3.pos_ffn.w_1.bias] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.3.pos_ffn.w_2.weight] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.3.pos_ffn.w_2.bias] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.3.pos_ffn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.3.pos_ffn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.4.slf_attn.w_qs.weight] will not optimize.
+26-11-28 22:24:30.917 - WARNING: Params [module.transformer.layer_stack.4.slf_attn.w_ks.weight] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.slf_attn.w_vs.weight] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.slf_attn.fc.weight] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.slf_attn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.slf_attn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.pos_ffn.w_1.weight] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.pos_ffn.w_1.bias] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.pos_ffn.w_2.weight] will not optimize.
+26-11-28 22:24:30.918 - WARNING: Params [module.transformer.layer_stack.4.pos_ffn.w_2.bias] will not optimize.
+26-11-28 22:24:30.919 - WARNING: Params [module.transformer.layer_stack.4.pos_ffn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.919 - WARNING: Params [module.transformer.layer_stack.4.pos_ffn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.919 - WARNING: Params [module.transformer.layer_stack.5.slf_attn.w_qs.weight] will not optimize.
+26-11-28 22:24:30.919 - WARNING: Params [module.transformer.layer_stack.5.slf_attn.w_ks.weight] will not optimize.
+26-11-28 22:24:30.919 - WARNING: Params [module.transformer.layer_stack.5.slf_attn.w_vs.weight] will not optimize.
+26-11-28 22:24:30.919 - WARNING: Params [module.transformer.layer_stack.5.slf_attn.fc.weight] will not optimize.
+26-11-28 22:24:30.919 - WARNING: Params [module.transformer.layer_stack.5.slf_attn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.transformer.layer_stack.5.slf_attn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.transformer.layer_stack.5.pos_ffn.w_1.weight] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.transformer.layer_stack.5.pos_ffn.w_1.bias] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.transformer.layer_stack.5.pos_ffn.w_2.weight] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.transformer.layer_stack.5.pos_ffn.w_2.bias] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.transformer.layer_stack.5.pos_ffn.layer_norm.weight] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.transformer.layer_stack.5.pos_ffn.layer_norm.bias] will not optimize.
+26-11-28 22:24:30.920 - WARNING: Params [module.recon_trunk_light.0.conv1.weight] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.0.conv1.bias] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.0.conv2.weight] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.0.conv2.bias] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.1.conv1.weight] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.1.conv1.bias] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.1.conv2.weight] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.1.conv2.bias] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.2.conv1.weight] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.2.conv1.bias] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.2.conv2.weight] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.2.conv2.bias] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.3.conv1.weight] will not optimize.
+26-11-28 22:24:30.921 - WARNING: Params [module.recon_trunk_light.3.conv1.bias] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.3.conv2.weight] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.3.conv2.bias] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.4.conv1.weight] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.4.conv1.bias] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.4.conv2.weight] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.4.conv2.bias] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.5.conv1.weight] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.5.conv1.bias] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.5.conv2.weight] will not optimize.
+26-11-28 22:24:30.922 - WARNING: Params [module.recon_trunk_light.5.conv2.bias] will not optimize.
+26-11-28 22:24:30.923 - INFO: Model [VideoBaseModel] is created.
+26-11-28 22:24:30.923 - INFO: Start training from epoch: 0, iter: 0
+26-11-28 22:24:51.233 - INFO: [epoch:  0, iter:      50, lr:(1.000e-03,)] l_vgg: 1.1362e+05 l_total: 1.9545e+05 l_pix: 8.1827e+04 alpha: 9.6832e-02 alpha_grad: 4.4711e+03 
+26-11-28 22:25:06.676 - INFO: [epoch:  0, iter:     100, lr:(1.000e-03,)] l_vgg: 7.3536e+04 l_total: 1.8445e+05 l_pix: 1.1091e+05 alpha: 9.4004e-02 alpha_grad: 2.6005e+03 
+26-11-28 22:25:06.676 - INFO: Saving models and training states.
+26-11-28 22:25:22.538 - INFO: [epoch:  0, iter:     150, lr:(1.000e-03,)] l_vgg: 4.3646e+04 l_total: 1.0008e+05 l_pix: 5.6433e+04 alpha: 9.1128e-02 alpha_grad: -5.8593e+02 
+26-11-28 22:25:38.683 - INFO: [epoch:  0, iter:     200, lr:(1.000e-03,)] l_vgg: 4.7740e+04 l_total: 1.4519e+05 l_pix: 9.7448e+04 alpha: 8.8269e-02 alpha_grad: 3.1578e+02 
+26-11-28 22:25:38.683 - INFO: Saving models and training states.
+26-11-28 22:25:54.675 - INFO: [epoch:  0, iter:     250, lr:(1.000e-03,)] l_vgg: 7.7395e+04 l_total: 1.6347e+05 l_pix: 8.6073e+04 alpha: 8.5981e-02 alpha_grad: 1.0049e+03 
+26-11-28 22:26:11.828 - INFO: [epoch:  0, iter:     300, lr:(1.000e-03,)] l_vgg: 1.2803e+05 l_total: 1.9643e+05 l_pix: 6.8405e+04 alpha: 8.3126e-02 alpha_grad: 3.0856e+03 
+26-11-28 22:26:11.829 - INFO: Saving models and training states.
+26-11-28 22:26:28.012 - INFO: [epoch:  1, iter:     350, lr:(1.000e-03,)] l_vgg: 8.1016e+04 l_total: 1.7302e+05 l_pix: 9.2005e+04 alpha: 8.1652e-02 alpha_grad: 6.7657e+02 
+26-11-28 22:26:48.160 - INFO: [epoch:  1, iter:     400, lr:(1.000e-03,)] l_vgg: 7.6165e+04 l_total: 1.5400e+05 l_pix: 7.7835e+04 alpha: 7.9693e-02 alpha_grad: 8.3479e+02 
+26-11-28 22:26:48.162 - INFO: Saving models and training states.
+26-11-28 22:27:04.791 - INFO: [epoch:  1, iter:     450, lr:(1.000e-03,)] l_vgg: 8.7952e+04 l_total: 1.5082e+05 l_pix: 6.2871e+04 alpha: 7.7225e-02 alpha_grad: 6.3103e+02 
+26-11-28 22:27:20.328 - INFO: [epoch:  1, iter:     500, lr:(1.000e-03,)] l_vgg: 8.6627e+04 l_total: 3.0378e+05 l_pix: 2.1716e+05 alpha: 7.5163e-02 alpha_grad: 2.0317e+03 
+26-11-28 22:27:20.328 - INFO: Saving models and training states.
+26-11-28 22:27:20.674 - INFO: Saving the final model.
+26-11-28 22:27:20.850 - INFO: End of training.

@@ -1,0 +1,191 @@
+26-11-28 22:42:26.737 - INFO:   name: LOLv2_synthetic_C_ft
+  use_tb_logger: False
+  model: video_base4_m
+  distortion: sr
+  scale: 1
+  gpu_ids: [0]
+  datasets:[
+    train:[
+      name: LOLv2_synthetic_train_full
+      mode: video_samesize_lol3
+      interval_list: [1]
+      random_reverse: False
+      border_mode: False
+      dataroot_GT: datasets/LOL-v2/Synthetic/Train/Normal
+      dataroot_LQ: datasets/LOL-v2/Synthetic/Train/Low
+      train_size: [384, 384]
+      cache_keys: None
+      cache_data: True
+      padding: new_info
+      N_frames: 5
+      use_shuffle: True
+      n_workers: 0
+      batch_size: 2
+      GT_size: 128
+      LQ_size: 128
+      use_flip: True
+      use_rot: True
+      color: RGB
+      phase: train
+      scale: 1
+      data_type: img
+    ]
+  ]
+  network_G:[
+    which_model_G: low_light_transformer
+    nf: 64
+    nframes: 5
+    groups: 8
+    front_RBs: 1
+    back_RBs: 1
+    predeblur: True
+    HR_in: True
+    w_TSA: True
+    fusion_mode: original
+    alpha_init: 0.1
+    scale: 1
+  ]
+  path:[
+    root: ./
+    pretrain_model_G: checkpoints/LOLv2_synthetic.pth
+    strict_load: False
+    resume_state: None
+    experiments_root: ./experiments\LOLv2_synthetic_C_ft
+    models: ./experiments\LOLv2_synthetic_C_ft\models
+    training_state: ./experiments\LOLv2_synthetic_C_ft\training_state
+    log: ./experiments\LOLv2_synthetic_C_ft
+    val_images: ./experiments\LOLv2_synthetic_C_ft\val_images
+  ]
+  train:[
+    lr_G: 1e-05
+    lr_scheme: MultiStepLR
+    beta1: 0.9
+    beta2: 0.99
+    weight_decay_G: 0
+    niter: 1000
+    ft_tsa_only: 0
+    warmup_iter: -1
+    lr_steps: []
+    lr_gamma: 0.5
+    eta_min: 1e-07
+    pixel_criterion: cb
+    pixel_weight: 1.0
+    manual_seed: 42
+    alpha_only: False
+    vgg_weight: 0.02
+  ]
+  logger:[
+    print_freq: 50
+    save_checkpoint_freq: 250
+  ]
+  is_train: True
+  dist: False
+
+26-11-28 22:42:26.738 - INFO: Random seed: 42
+26-11-28 22:42:26.756 - INFO: Dataset [VideoSameSizeDataset - LOLv2_synthetic_train_full] is created.
+26-11-28 22:42:26.757 - INFO: Number of train images: 900, iters: 450
+26-11-28 22:42:26.757 - INFO: Total epochs needed: 3 for iters 1,000
+26-11-28 22:42:27.244 - INFO: Network G structure: DataParallel - low_light_transformer, with parameters: 39,124,100
+26-11-28 22:42:27.244 - INFO: low_light_transformer(
+  (conv_first_1): Conv2d(3, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (conv_first_2): Conv2d(64, 64, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))
+  (conv_first_3): Conv2d(64, 64, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))
+  (feature_extraction): Sequential(
+    (0): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (recon_trunk): Sequential(
+    (0): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (upconv1): Conv2d(128, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (upconv2): Conv2d(128, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (pixel_shuffle): PixelShuffle(upscale_factor=2)
+  (HRconv): Conv2d(128, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (conv_last): Conv2d(64, 3, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (lrelu): LeakyReLU(negative_slope=0.1, inplace=True)
+  (transformer): Encoder_patch66(
+    (dropout): Dropout(p=0.0, inplace=False)
+    (layer_stack): ModuleList(
+      (0-5): 6 x EncoderLayer3(
+        (slf_attn): MultiHeadAttention4(
+          (w_qs): Linear(in_features=1024, out_features=512, bias=False)
+          (w_ks): Linear(in_features=1024, out_features=512, bias=False)
+          (w_vs): Linear(in_features=1024, out_features=512, bias=False)
+          (fc): Linear(in_features=512, out_features=1024, bias=False)
+          (attention): ScaledDotProductAttention(
+            (dropout): Dropout(p=0.0, inplace=False)
+          )
+          (dropout): Dropout(p=0.0, inplace=False)
+          (layer_norm): LayerNorm((1024,), eps=1e-06, elementwise_affine=True)
+        )
+        (pos_ffn): PositionwiseFeedForward4(
+          (w_1): Linear(in_features=1024, out_features=2048, bias=True)
+          (w_2): Linear(in_features=2048, out_features=1024, bias=True)
+          (layer_norm): LayerNorm((1024,), eps=1e-06, elementwise_affine=True)
+          (dropout): Dropout(p=0.0, inplace=False)
+        )
+      )
+    )
+  )
+  (recon_trunk_light): Sequential(
+    (0): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (1): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (2): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (3): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (4): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (5): ResidualBlock_noBN(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+)
+26-11-28 22:42:27.244 - INFO: Loading model for G [checkpoints/LOLv2_synthetic.pth] ...
+26-11-28 22:42:28.602 - WARNING: Params [module.alpha_logit] will not optimize.
+26-11-28 22:42:28.602 - INFO: Model [VideoBaseModel] is created.
+26-11-28 22:42:28.602 - INFO: Start training from epoch: 0, iter: 0
+26-11-28 22:42:36.668 - INFO: [epoch:  0, iter:      50, lr:(1.000e-05,)] l_vgg: 5.5159e+02 l_total: 1.6945e+03 l_pix: 1.1430e+03 
+26-11-28 22:42:41.417 - INFO: [epoch:  0, iter:     100, lr:(1.000e-05,)] l_vgg: 3.9686e+02 l_total: 1.1771e+03 l_pix: 7.8023e+02 
+26-11-28 22:42:46.635 - INFO: [epoch:  0, iter:     150, lr:(1.000e-05,)] l_vgg: 5.2000e+02 l_total: 1.8077e+03 l_pix: 1.2877e+03 
+26-11-28 22:42:51.386 - INFO: [epoch:  0, iter:     200, lr:(1.000e-05,)] l_vgg: 2.9576e+02 l_total: 1.0993e+03 l_pix: 8.0352e+02 
+26-11-28 22:42:55.912 - INFO: [epoch:  0, iter:     250, lr:(1.000e-05,)] l_vgg: 3.4599e+02 l_total: 1.0069e+03 l_pix: 6.6089e+02 
+26-11-28 22:42:55.912 - INFO: Saving models and training states.
+26-11-28 22:43:02.111 - INFO: [epoch:  0, iter:     300, lr:(1.000e-05,)] l_vgg: 3.4420e+02 l_total: 1.2200e+03 l_pix: 8.7576e+02 
+26-11-28 22:43:06.805 - INFO: [epoch:  0, iter:     350, lr:(1.000e-05,)] l_vgg: 2.2865e+02 l_total: 8.1790e+02 l_pix: 5.8925e+02 
+26-11-28 22:43:10.982 - INFO: [epoch:  0, iter:     400, lr:(1.000e-05,)] l_vgg: 4.2756e+02 l_total: 1.3845e+03 l_pix: 9.5693e+02 
+26-11-28 22:43:15.085 - INFO: [epoch:  0, iter:     450, lr:(1.000e-05,)] l_vgg: 6.5702e+02 l_total: 2.3851e+03 l_pix: 1.7281e+03 
+26-11-28 22:43:18.655 - INFO: [epoch:  1, iter:     500, lr:(1.000e-05,)] l_vgg: 4.9916e+02 l_total: 1.4979e+03 l_pix: 9.9878e+02 
+26-11-28 22:43:18.655 - INFO: Saving models and training states.
+26-11-28 22:43:24.731 - INFO: [epoch:  1, iter:     550, lr:(1.000e-05,)] l_vgg: 2.3364e+02 l_total: 1.0007e+03 l_pix: 7.6704e+02 
+26-11-28 22:43:28.440 - INFO: [epoch:  1, iter:     600, lr:(1.000e-05,)] l_vgg: 2.6685e+02 l_total: 9.2968e+02 l_pix: 6.6283e+02 
+26-11-28 22:43:32.010 - INFO: [epoch:  1, iter:     650, lr:(1.000e-05,)] l_vgg: 3.0970e+02 l_total: 1.0341e+03 l_pix: 7.2436e+02 
+26-11-28 22:43:35.660 - INFO: [epoch:  1, iter:     700, lr:(1.000e-05,)] l_vgg: 2.4703e+02 l_total: 7.7339e+02 l_pix: 5.2636e+02 
+26-11-28 22:43:39.356 - INFO: [epoch:  1, iter:     750, lr:(1.000e-05,)] l_vgg: 3.8803e+02 l_total: 1.3466e+03 l_pix: 9.5861e+02 
+26-11-28 22:43:39.356 - INFO: Saving models and training states.
+26-11-28 22:43:44.058 - INFO: [epoch:  1, iter:     800, lr:(1.000e-05,)] l_vgg: 3.2030e+02 l_total: 1.1071e+03 l_pix: 7.8679e+02 
+26-11-28 22:43:47.953 - INFO: [epoch:  1, iter:     850, lr:(1.000e-05,)] l_vgg: 5.9243e+02 l_total: 1.7058e+03 l_pix: 1.1134e+03 
+26-11-28 22:43:51.718 - INFO: [epoch:  1, iter:     900, lr:(1.000e-05,)] l_vgg: 4.2187e+02 l_total: 1.2026e+03 l_pix: 7.8072e+02 
+26-11-28 22:43:55.719 - INFO: [epoch:  2, iter:     950, lr:(1.000e-05,)] l_vgg: 4.1944e+02 l_total: 1.3959e+03 l_pix: 9.7648e+02 
+26-11-28 22:43:59.770 - INFO: [epoch:  2, iter:   1,000, lr:(1.000e-05,)] l_vgg: 3.1198e+02 l_total: 1.1029e+03 l_pix: 7.9096e+02 
+26-11-28 22:43:59.770 - INFO: Saving models and training states.
+26-11-28 22:44:00.359 - INFO: Saving the final model.
+26-11-28 22:44:00.569 - INFO: End of training.
