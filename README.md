@@ -390,8 +390,6 @@ Next steps include per-image comparisons, aligned image crops, visualization of 
 | `test_LOLv2_synthetic.py` | Synthetic evaluation |
 | `options/train/` | Training configurations |
 | `options/test/` | Evaluation configurations |
-| `prepare_lol_split.py` | Earlier training/development split preparation |
-| `evaluate_dev_checkpoints.py` | Earlier development-set checkpoint evaluation |
 
 Earlier development-split and smoke-test configurations are retained for reference. The current LOL-v1 main results use the `LOLv1_full_*` configurations.
 
