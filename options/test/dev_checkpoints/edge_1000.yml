@@ -1,0 +1,36 @@
+name: dev_edge_step1000
+suffix: null
+model: video_base4_m
+distortion: sr
+scale: 1
+crop_border: null
+gpu_ids:
+- 0
+datasets:
+  test:
+    name: test
+    mode: video_samesize_lol
+    dataroot_GT: datasets/LOLv1_finetune/dev/high
+    dataroot_LQ: datasets/LOLv1_finetune/dev/low
+    train_size:
+    - 600
+    - 400
+    cache_data: true
+    N_frames: 5
+    padding: new_info
+network_G:
+  which_model_G: low_light_transformer
+  nf: 64
+  nframes: 5
+  groups: 8
+  front_RBs: 1
+  back_RBs: 1
+  predeblur: true
+  HR_in: true
+  w_TSA: true
+  fusion_mode: edge_learnable
+  alpha_init: 0.1
+path:
+  root: ./
+  pretrain_model_G: experiments/LOLv1_edge_ft/models/1000_G.pth
+  strict_load: true
