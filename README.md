@@ -269,11 +269,10 @@ Next steps include per-image comparisons, aligned image crops, visualization of 
 | `options/train/` | Training configurations |
 | `options/test/` | Evaluation configurations |
 
-Earlier development-split and smoke-test configurations are retained for reference. The current LOL-v1 main results use the `LOLv1_full_*` configurations.
 
 ## 11. Experiment Records
 
-The following summary files are used locally:
+See the following summary files:
 
 ```text
 results/LOL_A_to_E_summary.csv
@@ -281,17 +280,7 @@ results/LOL_A_to_E_summary_verified.csv
 PSNR_SSIM.xlsx
 ```
 
-**TODO before publication:** Add repository-relative links to the uploaded result tables, selected training/evaluation logs, and progress-report PDF. If records are moved to an `experiment_records/` directory, update the paths here.
-
-For each reported experiment, the selected configuration, checkpoint, log, and output images should refer to the same run. Historical logs may contain results from earlier checkpoints.
-
-## 12. Group Repository and Checkpoint Downloads
-
-- Group repository: **TODO — insert the group GitHub URL**
-- Fine-tuned checkpoint download: **TODO — insert the download URL**
-- Progress report: **TODO — insert the repository-relative PDF link**
-
-## 13. Citation and Acknowledgments
+## 12. Citation and Acknowledgments
 
 We thank the original authors for releasing their implementation and pretrained models.
 
