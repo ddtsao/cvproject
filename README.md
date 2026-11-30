@@ -160,28 +160,6 @@ checkpoints/
 
 A and B use these official weights. C, D, and E also use them for initialization.
 
-### Our fine-tuned weights
-
-**Download: TODO — add the group’s checkpoint download link.**
-
-To reproduce the reported C–E scores directly, download the corresponding checkpoints and place them at:
-
-```text
-experiments/
-├── LOLv1_full_C_ft/models/1000_G.pth
-├── LOLv1_full_D_ft/models/1000_G.pth
-├── LOLv1_full_E_ft/models/500_G.pth
-├── LOLv2_real_C_ft/models/1000_G.pth
-├── LOLv2_real_D_ft/models/1000_G.pth
-├── LOLv2_real_E_ft/models/500_G.pth
-├── LOLv2_synthetic_C_ft/models/1000_G.pth
-├── LOLv2_synthetic_D_ft/models/1000_G.pth
-└── LOLv2_synthetic_E_ft/models/500_G.pth
-```
-
-Each test YAML specifies its checkpoint through `path.pretrain_model_G`. Check that the file exists before testing.
-
-The model weights and datasets are distributed separately from the source code.
 
 ## 7. Training
 
