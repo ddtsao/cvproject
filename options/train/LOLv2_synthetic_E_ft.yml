@@ -56,7 +56,7 @@ train:
   beta1: 0.9
   beta2: 0.99
   weight_decay_G: 0
-  niter: 1000
+  niter: 500
   ft_tsa_only: 0
   warmup_iter: -1
   lr_steps: []
