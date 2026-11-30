@@ -49,10 +49,10 @@ Three fusion modes are supported:
 | `edge_fixed` | Edge-guided fusion with a fixed coefficient |
 | `edge_learnable` | Edge-guided fusion with a trainable coefficient |
 
-For the learnable mode:
+For the learnable mode, we apply the sigmoid function:
 
 $$
-\alpha = \operatorname{sigmoid}(\theta)
+\alpha = \frac{1}{1 + e^{-\theta}}
 $$
 
 The parameter $\theta$ is stored as `alpha_logit`, and the initial value of $\alpha$ is 0.1.
