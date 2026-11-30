@@ -136,8 +136,6 @@ These preprocessing and loss choices follow the dataset-specific official implem
 
 ## 5. Environment
 
-**TODO: Fill in the versions from the environment actually used for the experiments.**
-
 | Component | Version / model |
 |---|---|
 | Operating system | Microsoft Windows 11 |
