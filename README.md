@@ -242,84 +242,7 @@ Evaluation logs and output images are written under the directory associated wit
 
 Use distinct experiment names when testing new settings to keep their outputs separate.
 
-## 9. Results
-
-### Official baseline reproduction
-
-| Dataset | Reproduced PSNR (dB) | Reproduced SSIM | Paper PSNR / SSIM |
-|---|---:|---:|---:|
-| LOL-v1 | 24.608504 | 0.841890 | 24.61 / 0.842 |
-| LOL-v2 Real | 21.478833 | 0.848880 | 21.48 / 0.849 |
-| LOL-v2 Synthetic | 24.137861 | 0.927882 | 24.14 / 0.928 |
-
-Our results match the paper when rounded to its reporting precision. This reproduces evaluation of the official pretrained models; we do not retrain the original models from scratch.
-
-### Experiments A–E
-
-Higher PSNR and SSIM values are better.
-
-| Method | LOL-v1 PSNR | LOL-v1 SSIM | Real PSNR | Real SSIM | Synthetic PSNR | Synthetic SSIM |
-|---|---:|---:|---:|---:|---:|---:|
-| A | **24.6085** | **0.841890** | **21.4788** | **0.848880** | 24.1379 | 0.927882 |
-| B | 24.5896 | 0.841839 | 21.4264 | 0.848493 | 24.0808 | 0.927723 |
-| C | 24.3924 | 0.841144 | 19.581 | 0.83948 | 24.1528 | 0.927775 |
-| D | 24.4261 | 0.841322 | 19.575 | 0.83946 | **24.1787** | **0.927992** |
-| E | 24.5895 | 0.841839 | 21.4402 | 0.848633 | 24.0854 | 0.927747 |
-
-Notes:
-
-- LOL-v1 C–E are the updated full-training-set results.
-- C and D use 1000-iteration checkpoints; E uses 500-iteration checkpoints.
-- Real C and D retain the precision recorded in their evaluation logs.
-- These are single-seed experiments.
-
-### Fixed-coefficient experiments on LOL-v1
-
-The group also evaluated fixed coefficients using the official pretrained model without fine-tuning.
-
-| Fixed α | Average PSNR (dB) | Average SSIM |
-|---|---:|---:|
-| 0.25 | 24.5553 | 0.841677 |
-| 0.50 | 24.4964 | 0.841292 |
-| 0.75 | 24.4340 | 0.840628 |
-| 1.00 | 24.3605 | 0.839749 |
-
-These values are averages of the recorded per-image scores in `PSNR_SSIM.xlsx`.
-
-At both α = 0.25 and α = 0.5, eight of the 15 images have higher PSNR than the baseline, but larger declines in other images lower the overall average.
-
-**Spreadsheet correction:** In the supplied workbook, the PSNR sheet’s α = 0.5 difference column (`F2:F16`) is inconsistent with the score columns. Recalculate it as column E minus column B. The correct average PSNR difference is approximately −0.112067 dB. The average PSNR value of 24.4964 in the table above is unaffected.
-
-### Running another fixed α
-
-Create a copy of a LOL-v1 B test configuration and change these fields while retaining the other settings:
-
-```yaml
-name: LOLv1_fixed_alpha05
-
-network_G:
-  # Keep all other network settings.
-  fusion_mode: edge_fixed
-  alpha_init: 0.5
-
-path:
-  root: ./
-  pretrain_model_G: checkpoints/LOLv1.pth
-  strict_load: false
-```
-
-This is a configuration excerpt, not a complete YAML file.
-
-For example, after saving a complete configuration as
-`options/test/LOLv1_fixed_alpha05.yml`, run:
-
-```bash
-python test_LOLv1_v2_real.py -opt options/test/LOLv1_fixed_alpha05.yml
-```
-
-Use separate configuration files and experiment names for each coefficient.
-
-## 10. Main Findings
+## 9. Main Findings
 
 - Fixed edge fusion with α = 0.1 slightly reduces the average scores on all three datasets.
 - Joint fine-tuning with edge fusion (D) slightly outperforms original-fusion fine-tuning (C) on LOL-v1 and Synthetic.
@@ -330,7 +253,7 @@ Use separate configuration files and experiment names for each coefficient.
 
 Next steps include per-image comparisons, aligned image crops, visualization of fusion maps, and analysis of the brightness and loss behavior of the Real models.
 
-## 11. Code Guide
+## 10. Code Guide
 
 | File / directory | Role |
 |---|---|
@@ -348,7 +271,7 @@ Next steps include per-image comparisons, aligned image crops, visualization of 
 
 Earlier development-split and smoke-test configurations are retained for reference. The current LOL-v1 main results use the `LOLv1_full_*` configurations.
 
-## 12. Experiment Records
+## 11. Experiment Records
 
 The following summary files are used locally:
 
@@ -362,13 +285,13 @@ PSNR_SSIM.xlsx
 
 For each reported experiment, the selected configuration, checkpoint, log, and output images should refer to the same run. Historical logs may contain results from earlier checkpoints.
 
-## 13. Group Repository and Checkpoint Downloads
+## 12. Group Repository and Checkpoint Downloads
 
 - Group repository: **TODO — insert the group GitHub URL**
 - Fine-tuned checkpoint download: **TODO — insert the download URL**
 - Progress report: **TODO — insert the repository-relative PDF link**
 
-## 14. Citation and Acknowledgments
+## 13. Citation and Acknowledgments
 
 We thank the original authors for releasing their implementation and pretrained models.
 
