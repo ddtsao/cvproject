@@ -282,18 +282,17 @@ PSNR_SSIM.xlsx
 
 ## 12. Citation and Acknowledgments
 
-We thank the original authors for releasing their implementation and pretrained models.
+This project builds on the following paper:
 
-```bibtex
-@inproceedings{xu2022snr,
-  title     = {SNR-Aware Low-Light Image Enhancement},
-  author    = {Xu, Xiaogang and Wang, Ruixing and
-               Fu, Chi-Wing and Jia, Jiaya},
-  booktitle = {Proceedings of the IEEE/CVF Conference on
-               Computer Vision and Pattern Recognition},
-  year      = {2022},
-  pages     = {17714--17724}
-}
-```
+> Xiaogang Xu, Ruixing Wang, Chi-Wing Fu, and Jiaya Jia.
+> **SNR-Aware Low-Light Image Enhancement.**
+> Proceedings of the IEEE/CVF Conference on Computer Vision and
+> Pattern Recognition (CVPR), 2022, pp. 17714–17724.
 
-Dataset resources and attribution are available from the linked LOL dataset project.
+- [Paper](https://openaccess.thecvf.com/content/CVPR2022/html/Xu_SNR-Aware_Low-Light_Image_Enhancement_CVPR_2022_paper.html)
+- [Official source code and pretrained models](https://github.com/JIA-Lab-research/SNR-Aware-Low-Light-Enhance)
+- [LOL and LOL-v2 dataset resources](https://github.com/flyywh/CVPR-2020-Semi-Low-Light)
+
+We thank the original authors for releasing their implementation
+and pretrained models, and the dataset authors for providing
+the resources used in our experiments.
