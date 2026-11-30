@@ -1,0 +1,72 @@
+# Fixed-step fine-tuning on full Train; no dev/val.
+# Both datasets use the crop loader (video_samesize_lol3): 128x128 patches.
+# Real uses official VGG coefficient 0.1; Synthetic uses 0.02.
+name: LOLv2_synthetic_E_ft
+use_tb_logger: false
+model: video_base4_m
+distortion: sr
+scale: 1
+gpu_ids:
+- 0
+datasets:
+  train:
+    name: LOLv2_synthetic_train_full
+    mode: video_samesize_lol3
+    interval_list:
+    - 1
+    random_reverse: false
+    border_mode: false
+    dataroot_GT: datasets/LOL-v2/Synthetic/Train/Normal
+    dataroot_LQ: datasets/LOL-v2/Synthetic/Train/Low
+    train_size:
+    - 384
+    - 384
+    cache_keys: null
+    cache_data: true
+    padding: new_info
+    N_frames: 5
+    use_shuffle: true
+    n_workers: 0
+    batch_size: 2
+    GT_size: 128
+    LQ_size: 128
+    use_flip: true
+    use_rot: true
+    color: RGB
+network_G:
+  which_model_G: low_light_transformer
+  nf: 64
+  nframes: 5
+  groups: 8
+  front_RBs: 1
+  back_RBs: 1
+  predeblur: true
+  HR_in: true
+  w_TSA: true
+  fusion_mode: edge_learnable
+  alpha_init: 0.1
+path:
+  root: ./
+  pretrain_model_G: checkpoints/LOLv2_synthetic.pth
+  strict_load: false
+  resume_state: null
+train:
+  lr_G: 0.001
+  lr_scheme: MultiStepLR
+  beta1: 0.9
+  beta2: 0.99
+  weight_decay_G: 0
+  niter: 1000
+  ft_tsa_only: 0
+  warmup_iter: -1
+  lr_steps: []
+  lr_gamma: 0.5
+  eta_min: 1.0e-07
+  pixel_criterion: cb
+  pixel_weight: 1.0
+  manual_seed: 42
+  alpha_only: true
+  vgg_weight: 0.02
+logger:
+  print_freq: 50
+  save_checkpoint_freq: 100
