@@ -25,19 +25,19 @@ The baseline architecture and official pretrained weights come from the original
 
 The original model combines local convolutional features and long-range Transformer features using an SNR weight map.
 
-We compute Sobel edge magnitudes from the smoothed low-light input and normalize them into an edge map \(E\). The modified fusion weight is:
+We compute Sobel edge magnitudes from the smoothed low-light input and normalize them into an edge map $E$. The modified fusion weight is:
 
-\[
+$$
 W = S' + \alpha(1-S')E
-\]
+$$
 
 where:
 
-- \(S'\) is the original SNR weight map.
-- \(E\) is the normalized edge map.
-- \(\alpha\) controls the contribution of edge information.
+- $S'$ is the original SNR weight map.
+- $E$ is the normalized edge map.
+- $\alpha$ controls the contribution of edge information.
 
-Setting \(\alpha=0\) recovers the original fusion rule.
+Setting $\alpha=0$ recovers the original fusion rule.
 
 The modification applies to feature fusion. Transformer attention retains the original SNR mask.
 
@@ -51,11 +51,11 @@ Three fusion modes are supported:
 
 For the learnable mode:
 
-\[
+$$
 \alpha = \operatorname{sigmoid}(\theta)
-\]
+$$
 
-The parameter \(\theta\) is stored as `alpha_logit`, and the initial value of \(\alpha\) is 0.1.
+The parameter $\theta$ is stored as `alpha_logit`, and the initial value of $\alpha$ is 0.1.
 
 ## 3. Experimental Design
 
