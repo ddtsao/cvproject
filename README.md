@@ -140,33 +140,12 @@ These preprocessing and loss choices follow the dataset-specific official implem
 
 | Component | Version / model |
 |---|---|
-| Operating system | TODO |
-| Python | TODO |
-| PyTorch | TODO |
-| torchvision | TODO |
-| CUDA build used by PyTorch | TODO |
-| GPU | TODO |
-
-The original `requirements.txt` contains legacy dependencies from the upstream project. It should not be treated as a verified specification of our current experiment environment.
-
-Before publishing, export the working environment:
-
-```bash
-python --version
-python -m pip show torch torchvision numpy opencv-python
-python -c "import torch; print('PyTorch:', torch.__version__); print('CUDA build:', torch.version.cuda); print('CUDA available:', torch.cuda.is_available())"
-python -m pip freeze > requirements-used.txt
-```
-
-Review `requirements-used.txt` for machine-specific paths before uploading it.
-
-Once the verified dependency file is provided, install it in a compatible Python environment:
-
-```bash
-python -m pip install -r requirements-used.txt
-```
-
-Run all commands below from the repository root.
+| Operating system | Microsoft Windows 11 |
+| Python | 3.11.9 |
+| PyTorch | 2.5.1+cu124 |
+| torchvision | 0.20.1+cu124 |
+| CUDA build used by PyTorch | 12.4 |
+| GPU | NVIDIA GeForce RTX 4060 Laptop GPU |
 
 ## 6. Pretrained and Fine-Tuned Weights
 
