@@ -254,7 +254,19 @@ Use distinct experiment names when testing new settings to keep their outputs se
 Next steps include per-image comparisons, aligned image crops, visualization of fusion maps, and analysis of the brightness and loss behavior of the Real models.
 
 ## 10. Code Guide
+### Main Changes from the official implementation
 
+Our changes cover feature fusion, fine-tuning support, evaluation corrections, and experiment configuration. The convolutional and Transformer feature-extraction architecture is retained; edge information changes the final fusion weights, while Transformer attention still constructs its mask from the original SNR map.
+
+| Modified files | Type and scope of change |
+|---|---|
+| `models/archs/low_light_transformer.py` | Method extension: add Sobel-based edge fusion, `original` / `edge_fixed` / `edge_learnable` modes, and the sigmoid-parameterized `alpha_logit`. |
+| `models/networks.py` | Configuration support: pass `fusion_mode` and `alpha_init` from YAML to the generator. |
+| `models/Video_base_model4_m.py` | Fine-tuning support: pass the smoothed input to edge fusion during training and inference, implement `alpha_only` freezing, add configurable VGG loss to match the official dataset-specific coefficients, check gradients before updates, and log the coefficient and losses. |
+| `utils/util.py` | Metric correction: compute RGB SSIM separately for each channel and average the three scores. |
+| `options/train/`, `options/test/` | Experiment setup: add A–E and fixed-coefficient configurations specifying data paths, fusion modes, fine-tuning settings, and checkpoints. |
+
+### File overview
 | File / directory | Role |
 |---|---|
 | `models/archs/low_light_transformer.py` | Original, fixed-edge, and learnable-edge fusion |
