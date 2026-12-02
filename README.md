@@ -276,8 +276,7 @@ See the following summary files:
 
 ```text
 LOL_A_to_E_summary.csv
-LOL_A_to_E_summary_verified.csv
-PSNR_SSIM.xlsx
+LOLv1_PSNR_SSIM_per_image.xlsx
 ```
 
 ## 12. Citation and Acknowledgments
