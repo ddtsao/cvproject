@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>暗光影像增強｜逐張比較與融合權重</title>
+<style>
+body{margin:auto;max-width:1280px;padding:3% 4%;background:#f6f7f6;color:#162d40;font:17px/1.75 'Microsoft JhengHei',sans-serif}h1,h2,h3{line-height:1.35}h1{font-size:clamp(30px,4vw,52px);margin:.3em 0}h2{margin-top:2em;border-top:2px solid #143246;padding-top:20px}p{max-width:980px}b,a,summary{color:#006e65}a{margin-right:14px}header{background:#112b40;color:white;border-radius:16px;padding:3%}header small{color:#93e3ce;letter-spacing:2px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font:14px/1.5 Arial,'Microsoft JhengHei',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:white}td,th{padding:10px;text-align:right;border-bottom:1px solid #dde5e6}th{color:white;background:#22445c}td:first-child,th:first-child{text-align:left}tr:nth-child(odd){background:#edf3f2}details{background:white;margin:8px 0;border-radius:8px;padding:12px}summary{cursor:pointer;font-weight:bold}img{width:100%;margin-top:12px}aside{padding:14px 22px;background:#e2efed;border-left:5px solid #00877b} @media print{body{font-size:12px}table{font-size:9px}td,th{padding:3px}details{break-inside:avoid}}
+</style>
+<header><small>CSE327　/　GROUP 2　 ·　 LOL-v1　 /　 LOL-v2 REAL　 /　 LOL-v2 SYNTHETIC</small>
+<h1>邊緣資訊能保留多少細節？</h1>
+<p>215 張測試影像　·　5 種模型設定　·　645 筆配對比較　·　14 張案例與 42 個裁切區域</p></header>
+<p><a href="#scores">逐張統計</a><a href="#visual">視覺分析</a><a href="#cases">圖庫</a><a href="#audit">查核紀錄</a></p>
+<aside><strong>主要發現</strong>　控制額外訓練後，聯合微調的 D 在三個資料集上的 PSNR 和 SSIM 中位差都高於 C，但幅度很小。只有 Synthetic 的 D 在兩項平均指標都超過官方 A，分別增加 0.04080 dB 和 0.000110。Real 的 C、D 都比 A 低約 1.9 dB，這個差距遠大於兩者之間的差異。</aside>
+<h2 id="scores">01　平均值和多數影像的方向一致嗎？</h2>
+<p><b>B−A ｜ 固定加入邊緣</b>　兩組使用同一官方權重，B 設 α＝0.1。三組平均 PSNR 都下降，但只有 Real 的退步相當普遍，100 張裡有 69 張下降。Synthetic 有 53 張提升，單張 r13928401t.png 卻掉了 5.33018 dB。只排除這張做敏感度檢查，其餘 99 張平均為 −0.00378 dB，遠小於全組的 −0.05705 dB。正式結果保留全數影像。</p>
+<p><b>D−C ｜ 同樣微調 1,000 步</b>　C 沿用原始融合，D 同時學習網路與 α。LOL-v1 有 11/15 張 PSNR 提升，去頭尾後平均仍有 +0.01401 dB，但只有 7 張兩項同時改善。Real 有 57 張 PSNR、65 張 SSIM 提升，兩項平均仍略降，尤其 low00728.png 兩項皆為最大退步。Synthetic 有 52 張兩項同升，去頭尾後平均 PSNR 仍增加 0.04175 dB，是這組比較中較一致的正面結果。</p>
+<p><b>E−B ｜ 只學習 α 500 步</b>　Real 的 α 降到 0.07516，兩項同升達 62 張，平均 PSNR 比 B 高 0.01378 dB，仍比 A 低 0.03862 dB。Synthetic 的平均改善有相當部分來自 r13928401t.png 回升 0.38002 dB，只有 47 張 PSNR 上升。LOL-v1 的係數幾乎沒動，平均 PSNR 差僅 −0.00014 dB。</p>
+@ALPHA
+<p>各比較均為前者減後者，正值表示提升。逐張獨立計算兩項指標，再取算術平均。提升比例以全部測試影像為分母，嚴格大於零即計入。去頭尾平均各移除該指標最大、最小一張，僅用來檢查極端值影響。極小變化也計入，勝率不等同於肉眼可辨的提升比例。</p>
+<h3>PSNR 差值（dB）</h3>@PSNR
+<h3>SSIM 差值</h3>@SSIM
+<h2 id="visual">02　同一張圖，邊界與紋理可能呈現相反結果</h2>
+<p>融合公式為 W = S′ + α(1 − S′)E，F = Fₛ ⊙ W + Fₗ ⊙ (1 − W)。當邊緣強、原本 S′ 低時，局部分支得到較多附加權重。Transformer 內部的注意力仍沿用原始 SNR 遮罩。下圖的 E 表示邊緣圖，實驗 E 則指只學習 α 的模型。</p>
+<p><b>物體邊界與細紋 ｜ Synthetic · r13928401t.png</b>　黑白圖案的交界在附加權重圖上相當清楚。固定融合 B 在橘框的 PSNR 比 A 低 12.547 dB，但在綠框的天花板線條上反而提高 0.531 dB。同一張圖的不同位置就能出現相反效果。圖中 B 的黑白圖案相較參考圖偏暗，不能單靠線條是否突出判斷還原效果。</p>
+<p><b>細節與結構 ｜ LOL-v1 · 111.png</b>　D 相對 C 的整張 PSNR 增加 0.34305 dB，卻同時是這組 SSIM 降幅最大的一張。孔洞紋理區增加 0.180 dB，垂直邊界下降 0.148 dB。整張誤差降低時，局部結構仍可能有損失。</p>
+<p><b>平滑暗部 ｜ LOL-v1 · 493.png</b>　藍框內 D 的平均附加權重只有 0.00054，D−C 局部 PSNR 卻增加 0.237 dB。D 和 C 的網路權重都經過微調，這個區域的差距可能同時受到亮度、周邊特徵及訓練影響。局部 PSNR 衡量還原誤差，無法單獨區分亮度修正和降噪。</p>
+<p><b>係數調整 ｜ Real · low00727.png</b>　B 在葉片邊界比 A 低 0.883 dB，E 比 B 回升 0.174 dB。降低邊緣係數只補回部分損失。對這張圖而言，原始融合仍有較低的邊界誤差。</p>
+<h2 id="cases">03　同位置放大圖與模型內部權重</h2>
+<p>每組取 PSNR 最大提升、最大退步，另取各資料集最接近 D−C 中位數的一張，重複影像合併。點開案例後可再點圖片查看原尺寸。橘、綠、藍框各為 64 × 64 像素，七欄使用同一座標，右下標示左上角 (x, y)。圖下數字為各裁切對參考圖的 PSNR。</p>
+<p>只用參考圖選區，每隔 8 像素搜尋不重疊區塊。橘框偏好方向一致的強梯度，綠框偏好多方向且密集的高頻細節，藍框取灰階平均加三倍標準差最小的位置。灰階均值大於 85 或標準差大於 10（0–255）時標為 Relative only，僅供相對比較。這些是選圖規則，案例不代表所有場景。</p>
+<p>上排取自 D 實際推論的特徵網格。S′、E、W 色階皆為 0–1，W − S′ 採 0–0.11 顯示細微變化，紫低黃高。區域統計先以雙線性插值對齊輸出尺寸。附加權重描述局部特徵的占比變化，無法直接預測像素亮度或畫質改善。</p>
+@GALLERY
+<h2 id="audit">04　資料來源與重現紀錄</h2>
+<p>LOL-v1 採完整訓練集版本，Real 和 Synthetic 採各自測試集。使用專案 utils/util.py 對 8 位元輸出和同張 GT 重新計分，再以原 log 的四位小數科學記號比對 experiments_logs/test。1,075 組影像輸出的 2,150 個分數全部相符。表格採重新計算值，避免 log 四捨五入掩蓋微小差異。</p>
+<p>Synthetic C、E 現存輸出與選定紀錄不符。C 使用 LOLv2_synthetic_C_ft/models/1000_G.pth，E 使用 LOLv2_synthetic_E_ft_archived_261128-225422/models/500_G.pth 另行推論。重跑前 C 的 PSNR、SSIM 各有 100 張不符，E 分別為 90、85 張。其餘 13 組沿用已核對的輸出。14 張 D 案例重新推論，逐像素確認輸出一致，並驗證權重公式。</p>
+<p><a href="summary.csv">差值統計</a><a href="paired.csv">逐張配對</a><a href="regions.csv">裁切數據</a><a href="alpha.csv">學習係數</a><a href="audit.csv">15 組核對表</a></p>
+</html>
