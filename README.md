@@ -253,7 +253,67 @@ Use distinct experiment names when testing new settings to keep their outputs se
 
 Next steps include per-image comparisons, aligned image crops, visualization of fusion maps, and analysis of the brightness and loss behavior of the Real models.
 
-## 10. Code Guide
+## 10. Per-Image and Visual Analysis
+
+We extended our evaluation beyond dataset-level
+averages to examine how edge guidance affects
+individual images and local image regions.
+
+The analysis covers 215 test images and
+645 paired comparisons across three datasets.
+
+### Paired comparisons
+
+| Comparison | Purpose |
+|---|---|
+| B − A | Effect of direct edge guidance |
+| D − C | Effect of edge fusion under matched fine-tuning conditions |
+| E − B | Effect of learning the fusion coefficient |
+
+### Main findings
+
+- Joint fine-tuning achieved positive median
+  per-image PSNR and SSIM changes over the
+  original-fusion fine-tuning control on all
+  three datasets.
+- On LOL-v2 Synthetic, Experiment D exceeded
+  the official baseline by 0.0408 dB in PSNR
+  and 0.000110 in SSIM.
+- A single Synthetic image experienced a
+  5.3302 dB decline under fixed edge guidance.
+- Both full-network fine-tuning experiments
+  showed increased brightness bias on LOL-v2 Real.
+
+### Analysis resources
+
+| File | Description |
+|---|---|
+| [Summary](final_analysis/summary.csv) | Paired comparison statistics |
+| [Per-image results](final_analysis/paired.csv) | All 645 paired comparisons |
+| [Regional analysis](final_analysis/regions.csv) | Local PSNR and fusion weights |
+| [Learned coefficients](final_analysis/alpha.csv) | Final alpha values |
+| [Verified results](final_analysis/audit.csv) | Recomputed evaluation scores |
+| [Analysis scripts](final_analysis/scripts/) | Analysis and visualization code |
+
+### Qualitative examples
+
+#### Successful example
+
+![Successful example](final_analysis/LOLv2_synthetic_r08996953t.png)
+
+#### Failure example
+
+![Failure example](final_analysis/LOLv2_synthetic_r13928401t.png)
+
+Each visualization includes the reference image,
+SNR map, Sobel edge map, modified fusion weights,
+additional weights, and aligned output crops.
+
+To view the complete analysis report, download
+the final_analysis directory and open index.html
+in a web browser.
+
+## 11. Code Guide
 ### Main Changes from the official implementation
 
 Our changes cover feature fusion, fine-tuning support, evaluation corrections, and experiment configuration. The convolutional and Transformer feature-extraction architecture is retained; edge information changes the final fusion weights, while Transformer attention still constructs its mask from the original SNR map.
@@ -282,7 +342,7 @@ Our changes cover feature fusion, fine-tuning support, evaluation corrections, a
 | `options/test/` | Evaluation configurations |
 
 
-## 11. Experiment Records
+## 12. Experiment Records
 
 See the following summary files:
 
@@ -291,7 +351,7 @@ LOL_A_to_E_summary.csv
 LOLv1_PSNR_SSIM_per_image.xlsx
 ```
 
-## 12. Citation and Acknowledgments
+## 13. Citation and Acknowledgments
 
 This project builds on the following paper:
 
